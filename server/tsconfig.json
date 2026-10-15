@@ -1,0 +1,32 @@
+{
+    // Visit https://aka.ms/tsconfig to read more about this file
+    "compilerOptions": {
+        "rootDir": "./src/",
+        "outDir": "./dist/",
+        "module": "nodenext",
+        "target": "es2016",
+        "types": ["node"],
+
+        "sourceMap": true,
+        "declaration": true,
+        "declarationMap": true,
+        "esModuleInterop": true,
+
+        // Stricter Typechecking Options
+        "noUncheckedIndexedAccess": true,
+        "exactOptionalPropertyTypes": true,
+
+        "allowImportingTsExtensions": true,
+        "rewriteRelativeImportExtensions": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+
+        "strict": true,
+        "jsx": "react-jsx",
+        "verbatimModuleSyntax": true,
+        "isolatedModules": true,
+        "noUncheckedSideEffectImports": true,
+        "moduleDetection": "force",
+        "skipLibCheck": true
+    }
+}
