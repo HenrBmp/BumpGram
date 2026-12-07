@@ -16,18 +16,18 @@ export const dbPool: Pool = createPool({
     charset: 'utf8mb4',
 });
 
-export async function normalQuery<ResultType = ResultSetHeader | RowDataPacket[]>(
+export async function normalQuery<ResultType extends ResultSetHeader | RowDataPacket[]>(
     query: string,
     args: ExecuteValues = [],
-): Promise<ResultType | { error: Error }> {
-    const [result] = dbPool.execute<ResultType>(query, args);
+): Promise<ResultType> {
+    const [result] = await dbPool.execute<ResultType>(query, args);
     return result;
 }
 
-export async function transactionQuery<ResultType = ResultSetHeader | RowDataPacket[]>(
+export async function transactionQuery<ResultType extends ResultSetHeader | RowDataPacket[]>(
     query: string,
     args: ExecuteValues = [],
-): Promise<ResultType | { error: Error }> {
+): Promise<ResultType> | undefined {
     dbPool.beginTransaction();
     try {
         const [result] = await dbPool.execute<ResultType>(query, args);
@@ -35,6 +35,6 @@ export async function transactionQuery<ResultType = ResultSetHeader | RowDataPac
         return result;
     } catch (e) {
         dbPool.rollback();
-        if (e instanceof Error) throw e;
+        throw e;
     }
 }
