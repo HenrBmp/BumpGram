@@ -32,10 +32,14 @@ export default class Mensagem {
     }
 
     public static async obterDaSala(roomUuid: UUID) {
-        const limiteMensagens = process.env.LIMITE_HISTORICO_MENSAGENS ?? 100;
-        const sql: string = ```SELECT HEX(conteudo) AS conteudo, HEX(iv) AS iv FROM mensagem\
+        const limiteMensagens = Number.parseInt(
+            process.env.LIMITE_HISTORICO_MENSAGENS ?? '100',
+            10,
+        );
+        const sql = `SELECT HEX(conteudo) AS conteudo, HEX(iv) AS iv FROM mensagem\
                 WHERE sala_fk = UUID_TO_BIN(?)\
-                LIMIT ${limiteMensagens} ORDER BY id_msg ASC```;
+                LIMIT ${limiteMensagens} ORDER BY id_msg ASC`;
+
         try {
             const mensagens = await normalQuery<MensagemResult[]>(sql, [roomUuid]);
             return mensagens;
