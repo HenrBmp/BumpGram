@@ -4,32 +4,39 @@
         "dev:server": "cd server && nodemon",
         "dev:client": "cd client && webpack serve",
         "dev": "npm-run-all2 --parallel dev:*",
+        "test:server": "cd server && tsc --noEmit && vitest",
+        "test": "npm-run-all2 --parallel test:*",
         "debug:server": "cd server && nodemon --inspect",
-        "build": "cd client && webpack"
+        "build:client": "cd client && webpack",
+        "build:server": "cd server && tsc"
     },
     "dependencies": {
-        "express": "^5.2.1",
+        "express": "5.2.1",
+        "jsonwebtoken": "^9.0.3",
         "mysql2": "^3.24.4",
         "ws": "^8.23.0"
     },
     "devDependencies": {
         "@biomejs/biome": "2.5.12",
+        "@types/jsonwebtoken": "^9.0.10",
         "@types/node": "^22.20.7",
         "esbuild-loader": "^4.5.0",
         "nodemon": "^3.1.11",
         "npm-run-all2": "^8.0.4",
         "tsx": "^4.23.13",
-        "webpack": "^5.111.0",
-        "webpack-cli": "^7.2.3",
-        "webpack-dev-server": "^6.0.0"
+        "vitest": "^5.1.2",
+        "webpack": "5.111.0",
+        "webpack-cli": "7.2.3",
+        "webpack-dev-server": "6.0.0"
     },
     "allowScripts": {
-        "esbuild@0.28.2": true
+        "esbuild@0.28.2": true,
+        "@parcel/watcher@2.6.0": true
     },
     "nodemonConfig": {
-        "exec": "node --env-file server.env --env-file ../.env src/server.ts",
+        "exec": "node --env-file .env ./server/src/server.ts",
         "watch": [
-            "src"
+            "./server/src"
         ],
         "ext": "ts,env"
     }
