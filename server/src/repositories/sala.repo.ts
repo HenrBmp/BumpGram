@@ -1,8 +1,13 @@
 import type { UUID } from 'node:crypto';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
+import { normalQuery, tipagemDB, transactionQuery } from '../dbPool.ts';
 import { hexStrParaIntArray } from '../lib/conversores.ts';
-import { normalQuery, tipagemDB, transactionQuery } from './pool.ts';
 
+/**
+ * Representa um dado binário em uma string hexadecimal ou Uint8Array.
+ *
+ * Fornece flexibilidade para a interface SalaResult.
+ */
 interface Bytes extends string, Uint8Array {}
 interface SalaResult<T extends Bytes> extends RowDataPacket {
     uuid: UUID;
@@ -44,7 +49,9 @@ export default class Sala {
             ]);
 
             return result.affectedRows > 0;
-        } catch (err) {}
+        } catch (err) {
+            return false;
+        }
     }
 
     public async fechar(): Promise<boolean> {
@@ -55,7 +62,9 @@ export default class Sala {
                 tipagemDB.BINARY(this.uuid),
             ]);
             return result.affectedRows > 0;
-        } catch (err) {}
+        } catch (err) {
+            return false;
+        }
     }
 
     public static async comUUID(uuid: UUID): Promise<Sala | false> {
@@ -79,6 +88,8 @@ export default class Sala {
                 hexStrParaIntArray(sala.senha_salt),
                 hexStrParaIntArray(sala.chave_cripto_salt),
             );
-        } catch (err) {}
+        } catch (err) {
+            return false;
+        }
     }
 }

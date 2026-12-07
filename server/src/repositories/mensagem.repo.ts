@@ -1,6 +1,6 @@
 import type { UUID } from 'node:crypto';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
-import { normalQuery, tipagemDB, transactionQuery } from './pool.ts';
+import { normalQuery, tipagemDB, transactionQuery } from '../dbPool.ts';
 
 interface MensagemResult extends RowDataPacket {
     conteudo: string;
