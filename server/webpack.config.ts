@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import type webpack from 'webpack';
 
 export default (env: webpack.env): webpack.Configuration => {
-    const __DIRNAME = dirname(fileURLToPath(import.meta.url));
+    const __DIRNAME = import.meta.dirname;
 
     return {
         entry: './src/server.ts',

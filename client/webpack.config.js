@@ -4,7 +4,7 @@ import webpack from 'webpack';
 
 /** @returns {webpack.Configuration} */
 export default (env) => {
-    const __DIRNAME = dirname(fileURLToPath(import.meta.url));
+    const __DIRNAME = import.meta.dirname;
 
     return {
         entry: {
