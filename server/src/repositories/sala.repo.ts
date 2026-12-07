@@ -1,7 +1,7 @@
 import type { UUID } from 'node:crypto';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { normalQuery, tipagemDB, transactionQuery } from '../dbPool.ts';
-import { hexStrParaIntArray } from '../lib/conversores.ts';
+import { hexStrParaIntArray } from '../utils/conversores.ts';
 
 /**
  * Representa um dado binário em uma string hexadecimal ou Uint8Array.

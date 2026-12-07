@@ -1,6 +1,14 @@
-import type { KeyObject, UUID } from 'node:crypto';
+import { createSecretKey, type KeyObject, randomBytes, type UUID } from 'node:crypto';
 import jwt from 'jsonwebtoken';
-import { obterSegredoJwt } from '../config.ts';
+
+let chave: KeyObject;
+
+function obterSegredoJwt() {
+    if (!chave) {
+        chave = createSecretKey(randomBytes(32));
+    }
+    return chave;
+}
 
 function gerarToken(uuid: UUID, expEmSegundos: number): string {
     const cargaUtil: TokenAcesso = {

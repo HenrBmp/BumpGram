@@ -2,7 +2,7 @@ import { describe } from 'node:test';
 import jwt from 'jsonwebtoken';
 import { afterAll, assert, beforeAll, expect, test, vi } from 'vitest';
 import * as config from '../config.ts';
-import * as auth from './autenticacao.ts';
+import * as auth from './autenticacaoJwt.ts';
 
 vi.mock(import('node:crypto'), async (original) => {
     const actual = await original();

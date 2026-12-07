@@ -1,9 +1,9 @@
 import { randomUUID, type UUID } from 'node:crypto';
 import type { IncomingMessage, Server } from 'node:http';
 import { type RawData, type WebSocket, WebSocketServer } from 'ws';
-import { parseCookie } from './lib/conversores.ts';
 import type Cliente from './repositories/cliente.repo.ts';
 import type Sala from './repositories/sala.repo.ts';
+import { parseCookie } from './utils/conversores.ts';
 
 export default function abrirSocket(
     server: Server,
