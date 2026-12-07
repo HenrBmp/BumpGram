@@ -32,12 +32,5 @@
     "allowScripts": {
         "esbuild@0.28.2": true,
         "@parcel/watcher@2.6.0": true
-    },
-    "nodemonConfig": {
-        "exec": "node --env-file .env ./server/src/server.ts",
-        "watch": [
-            "./server/src"
-        ],
-        "ext": "ts,env"
     }
 }
