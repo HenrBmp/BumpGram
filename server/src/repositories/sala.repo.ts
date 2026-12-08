@@ -3,93 +3,85 @@ import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { normalQuery, tipagemDB, transactionQuery } from '../dbPool.ts';
 import { hexStrParaIntArray } from '../utils/conversores.ts';
 
-/**
- * Representa um dado binário em uma string hexadecimal ou Uint8Array.
- *
- * Fornece flexibilidade para a interface SalaResult.
- */
-interface Bytes extends string, Uint8Array {}
-interface SalaResult<T extends Bytes> extends RowDataPacket {
-    uuid: UUID;
-    abertura: T;
-    fechamento?: T;
-    senha_derivada: T;
-    senha_salt: T;
-    chave_cripto_salt: T;
+interface SalaDataPacket extends RowDataPacket {
+    uuid: string;
+    abertura: string;
+    fechamento?: string;
+    senha_derivada?: string;
+    senha_salt?: string;
+    chave_cripto_salt?: string;
 }
 
-export default class Sala {
-    private uuid: UUID;
-    private senha_derivada: Uint8Array;
-    private senha_salt: Uint8Array;
-    private chave_cripto_salt: Uint8Array;
+export class Sala {
+    public uuid: UUID;
+    public abertura?: Date;
+    public fechamento?: Date;
+    public senha_derivada?: Uint8Array;
+    public senha_salt?: Uint8Array;
+    public chave_cripto_salt?: Uint8Array;
+    public clientes: WebSocket[];
 
     constructor(
         uuid: UUID,
-        senha_derivada: Uint8Array,
-        senha_salt: Uint8Array,
-        chave_cripto_salt: Uint8Array,
+        senha_derivada?: Uint8Array,
+        senha_salt?: Uint8Array,
+        chave_cripto_salt?: Uint8Array,
+        abertura?: Date,
+        fechamento?: Date,
     ) {
         this.uuid = uuid;
+        this.abertura = abertura;
+        this.fechamento = fechamento;
         this.senha_derivada = senha_derivada;
         this.senha_salt = senha_salt;
         this.chave_cripto_salt = chave_cripto_salt;
     }
 
-    public async criar(): Promise<boolean> {
+    public getCliente(uuid: UUID);
+}
+
+export class SalaRepository {
+    public async criar(sala: Sala): Promise<boolean> {
         const sql =
             'INSERT IGNORE INTO sala(id_sala, senha_derivada, senha_salt, chave_cripto_salt)\
                 VALUE (UUID_TO_BIN(?), ?, ?, ?)';
-        try {
-            const result = await transactionQuery<ResultSetHeader>(sql, [
-                this.uuid,
-                tipagemDB.BINARY(this.senha_derivada),
-                tipagemDB.BINARY(this.senha_salt),
-                tipagemDB.BINARY(this.chave_cripto_salt),
-            ]);
 
-            return result.affectedRows > 0;
-        } catch (err) {
-            return false;
-        }
+        const result = await transactionQuery<ResultSetHeader>(sql, [
+            sala.uuid,
+            tipagemDB.BINARY(sala.senha_derivada),
+            tipagemDB.BINARY(sala.senha_salt),
+            tipagemDB.BINARY(sala.chave_cripto_salt),
+        ]);
+
+        return result.affectedRows > 0;
     }
 
-    public async fechar(): Promise<boolean> {
+    public async fechar(sala: Sala): Promise<boolean> {
         const sql =
             'UPDATE sala SET fechamento = CURRENT_TIMESTAMP() WHERE id_sala = UUID_TO_BIN(?)';
-        try {
-            const result = await transactionQuery<ResultSetHeader>(sql, [
-                tipagemDB.BINARY(this.uuid),
-            ]);
-            return result.affectedRows > 0;
-        } catch (err) {
-            return false;
-        }
+        const result = await transactionQuery<ResultSetHeader>(sql, [tipagemDB.BINARY(sala.uuid)]);
+        return result.affectedRows > 0;
     }
 
-    public static async comUUID(uuid: UUID): Promise<Sala | false> {
+    public async comUUID(uuid: UUID): Promise<Sala | false> {
         const sql =
             'SELECT \
-                abertura, fechamento, \
+                sala_id, abertura, fechamento, \
                 HEX(senha_derivada) AS senha_derivada,\
                 HEX(senha_salt) AS senha_salt,\
                 HEX(chave_cripto_salt) AS chave_cripto_salt FROM sala\
                 WHERE id_sala = UUID_TO_BIN(?)';
-        try {
-            const result = await normalQuery<SalaResult<string>[]>(sql, [uuid]);
+        const result = await normalQuery<SalaDataPacket[]>(sql, [uuid]);
 
-            if (result.length !== 0) return false;
+        if (result.length === 0) return false;
 
-            const sala = result[0];
+        const sala = result[0];
 
-            return new Sala(
-                uuid,
-                hexStrParaIntArray(sala.senha_derivada),
-                hexStrParaIntArray(sala.senha_salt),
-                hexStrParaIntArray(sala.chave_cripto_salt),
-            );
-        } catch (err) {
-            return false;
-        }
+        return new Sala(
+            sala.uuid,
+            hexStrParaIntArray(sala.senha_derivada),
+            hexStrParaIntArray(sala.senha_salt),
+            hexStrParaIntArray(sala.chave_cripto_salt),
+        );
     }
 }
