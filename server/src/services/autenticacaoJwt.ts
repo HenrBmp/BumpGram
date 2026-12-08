@@ -1,10 +1,7 @@
 import { createSecretKey, type KeyObject, randomBytes, type UUID } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 
-const obterSegredoJwt = (() => {
-    const chave: KeyObject = createSecretKey(randomBytes(32));
-    return () => chave;
-})();
+const segredoJwt: KeyObject = createSecretKey(randomBytes(32));
 
 function gerarToken(uuid: UUID, expEmSegundos: number): string {
     const cargaUtil: TokenAcesso = {
@@ -12,9 +9,8 @@ function gerarToken(uuid: UUID, expEmSegundos: number): string {
         iat: Math.floor(Date.now() / 1000),
         exp: Math.floor(Date.now() / 1000 + expEmSegundos),
     };
-    const segredo: KeyObject = obterSegredoJwt();
 
-    const token: string = jwt.sign(cargaUtil, segredo);
+    const token: string = jwt.sign(cargaUtil, segredoJwt);
     return token;
 }
 
@@ -31,8 +27,6 @@ export function gerarTokenDeRefresh(uuid: UUID): string {
 }
 
 export function verificarToken(token: string) {
-    const segredo: KeyObject = obterSegredoJwt();
-
-    const cargarUtilObj = jwt.verify(token, segredo) as TokenAcesso;
+    const cargarUtilObj = jwt.verify(token, segredoJwt) as TokenAcesso;
     return cargarUtilObj;
 }
