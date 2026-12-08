@@ -6,33 +6,21 @@ import { hexStrParaIntArray } from '../utils/conversores.ts';
 interface SalaDataPacket extends RowDataPacket {
     uuid: string;
     abertura: string;
-    fechamento: string;
+    fechamento?: string;
     senha_derivada: string;
     senha_salt: string;
 }
 
 export class Sala {
-    public uuid: UUID;
-    public abertura?: Date;
-    public fechamento?: Date;
-    public senha_derivada?: Uint8Array;
-    public senha_salt?: Uint8Array;
-
     public clientes: Map<UUID, WebSocket>;
 
     constructor(
-        uuid: UUID,
-        senha_derivada?: Uint8Array,
-        senha_salt?: Uint8Array,
-        abertura?: Date,
-        fechamento?: Date,
-    ) {
-        this.uuid = uuid;
-        this.abertura = abertura;
-        this.fechamento = fechamento;
-        this.senha_derivada = senha_derivada;
-        this.senha_salt = senha_salt;
-    }
+        public readonly uuid: UUID,
+        public readonly senha_derivada?: Uint8Array,
+        public readonly senha_salt?: Uint8Array,
+        public readonly abertura?: Date,
+        public readonly fechamento?: Date,
+    ) {}
 
     public addCliente(uuid: UUID, socket: WebSocket) {
         this.clientes.set(uuid, socket);
@@ -45,6 +33,9 @@ export class Sala {
 
 export class SalaRepository {
     public async criar(sala: Sala): Promise<boolean> {
+        const possuiTodasAsPropriedades =
+            'abertura' in sala && 'senha_derivada' in sala && 'senha_salt' in sala;
+        if (!possuiTodasAsPropriedades) return false;
         const sql =
             'INSERT IGNORE INTO sala(id_sala, senha_derivada, senha_salt)\
                 VALUE (UUID_TO_BIN(?), ?, ?)';
@@ -58,6 +49,16 @@ export class SalaRepository {
         return result.affectedRows > 0;
     }
 
+    public async existe(sala: Sala): Promise<boolean> {
+        interface CountDataPack extends RowDataPacket {
+            N: strign;
+        }
+        const sql = 'SELECT COUNT(*) AS N FROM sala WHERE id_sala = UUID_TO_BIN(?)';
+        const existe = await normalQuery<CountDataPack[]>(sql, [sala.uuid]);
+
+        return existe.length < 1 || Boolean(existe[0].N);
+    }
+
     public async fechar(sala: Sala): Promise<boolean> {
         const sql =
             'UPDATE sala SET fechamento = CURRENT_TIMESTAMP() WHERE id_sala = UUID_TO_BIN(?)';
@@ -68,20 +69,22 @@ export class SalaRepository {
     public async comUUID(uuid: UUID): Promise<Sala | false> {
         const sql =
             'SELECT \
-                sala_id, abertura, fechamento, \
+                sala_id, abertura, COALESCE(fechamento, ""), \
                 HEX(senha_derivada) AS senha_derivada,\
                 HEX(senha_salt) AS senha_salt FROM sala\
                 WHERE id_sala = UUID_TO_BIN(?)';
         const result = await normalQuery<SalaDataPacket[]>(sql, [uuid]);
 
-        if (result.length === 0) return false;
+        if (!result || result.length < 1) return false;
 
-        const sala = result[0];
+        const sala: SalaDataPacket = result[0];
 
         return new Sala(
             sala.uuid,
             hexStrParaIntArray(sala.senha_derivada),
             hexStrParaIntArray(sala.senha_salt),
+            new Date(sala.abertura),
+            new Date(sala.fechamento),
         );
     }
 }
