@@ -12,7 +12,7 @@ interface SalaDataPacket extends RowDataPacket {
 }
 
 export class Sala {
-    public clientes: Map<UUID, WebSocket>;
+    public clientes: WebSocket[];
 
     constructor(
         public readonly uuid: UUID,
@@ -22,12 +22,12 @@ export class Sala {
         public readonly fechamento?: Date,
     ) {}
 
-    public addCliente(uuid: UUID, socket: WebSocket) {
-        this.clientes.set(uuid, socket);
+    public adicionarCliente(socket: WebSocket) {
+        this.clientes.push(socket);
     }
 
-    public getCliente(uuid: UUID) {
-        return this.clientes.get(uuid);
+    public removerCliente(socket: WebSocket) {
+        this.clientes = this.clientes.filter((el) => el !== socket);
     }
 }
 
