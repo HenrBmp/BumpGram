@@ -4,7 +4,7 @@
         "dev:server": "cd server && nodemon",
         "dev:client": "cd client && webpack serve",
         "dev": "npm-run-all2 --parallel dev:*",
-        "test:server": "cd server && tsc --noEmit && vitest",
+        "test:server": "cd server && vitest --typecheck",
         "test": "npm-run-all2 --parallel test:*",
         "debug:server": "cd server && nodemon --inspect",
         "build:client": "cd client && webpack",
