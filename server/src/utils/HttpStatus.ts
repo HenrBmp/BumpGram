@@ -2,7 +2,7 @@
  * Fornece códigos de status HTTP.
  * * Os nomes das constantes estão em português para facilitar a busca, mas as descrições incluem o nome original em inglês e a definição técnica.
  */
-export default {
+const codigos = {
     // --- 1xx: Informativos ---
 
     /** * 100: Continue.
@@ -163,3 +163,6 @@ export default {
      */
     TEMPO_LIMITE_DO_GATEWAY_ESGOTADO: 504,
 };
+
+Object.freeze(codigos);
+export default codigos;
