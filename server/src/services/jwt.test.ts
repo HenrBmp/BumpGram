@@ -1,6 +1,5 @@
-import { describe } from 'node:test';
 import jwt from 'jsonwebtoken';
-import { afterAll, assert, beforeAll, expect, test, vi } from 'vitest';
+import { afterAll, assert, beforeAll, describe, expect, test, vi } from 'vitest';
 import * as auth from './jwt.ts';
 
 vi.mock(import('node:crypto'), async (original) => {
@@ -32,7 +31,7 @@ describe('Autenticacao JWT', () => {
         expect(auth.abrirToken(token)).toEqual({
             r,
             iat: Math.floor(nowFalso / 1000),
-            exp: Math.floor(nowFalso / 1000 + 15 * 60),
+            exp: Math.floor(nowFalso / 1000 + 24 * 60 * 60),
         });
 
         expect(spySign).toHaveBeenCalledTimes(1);
@@ -43,9 +42,9 @@ describe('Autenticacao JWT', () => {
         vi.setSystemTime(nowFalso);
         const token = auth.gerarToken(r);
 
-        vi.setSystemTime(nowFalso + 15 * 60 * 1000 + 1);
-        assert.throws(() => auth.abrirToken(token), jwt.TokenExpiredError);
+        vi.setSystemTime(nowFalso + 24 * 60 * 60 * 1000 + 1);
 
+        assert.throws(() => auth.abrirToken(token), jwt.TokenExpiredError);
         expect(spySign).toHaveBeenCalledTimes(1);
         expect(spyVerify).toHaveBeenCalledTimes(1);
     });
