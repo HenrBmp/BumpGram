@@ -16,7 +16,7 @@ export function testarAutenticacao(req: Request, res: Response, next: NextFuncti
             return;
         }
     } catch (error) {
-        if (typeof error !== typeof TokenExpiredError && typeof error !== JsonWebTokenError) {
+        if (!(error instanceof TokenExpiredError) && !(error instanceof JsonWebTokenError)) {
             throw error;
         }
     }
