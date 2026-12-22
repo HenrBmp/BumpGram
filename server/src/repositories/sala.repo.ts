@@ -5,10 +5,10 @@ import { hexStrParaIntArray } from '../utils/conversores.ts';
 
 interface SalaDataPacket extends RowDataPacket {
     uuid: string;
-    abertura: string;
+    abertura?: string;
     fechamento?: string;
-    senha_derivada: string;
-    senha_salt: string;
+    senha_derivada?: string;
+    senha_salt?: string;
 }
 
 export class Sala {
@@ -51,17 +51,17 @@ export class SalaRepository {
 
     public async existe(sala: Sala): Promise<boolean> {
         interface CountDataPack extends RowDataPacket {
-            N: strign;
+            n: int;
         }
-        const sql = 'SELECT COUNT(*) AS N FROM sala WHERE id_sala = UUID_TO_BIN(?)';
+        const sql = 'SELECT COUNT(*) AS n FROM sala WHERE id_sala = UUID_TO_BIN(?)';
         const existe = await normalQuery<CountDataPack[]>(sql, [sala.uuid]);
 
-        return existe.length < 1 || Boolean(existe[0].N);
+        return existe.length < 1 || existe[0].n > 1;
     }
 
     public async fechar(sala: Sala): Promise<boolean> {
         const sql =
-            'UPDATE sala SET fechamento = CURRENT_TIMESTAMP() WHERE id_sala = UUID_TO_BIN(?)';
+            'UPDATE sala SET fechamento = CURRENT_TIMESTAMP() SET ativo = FALSE WHERE id_sala = UUID_TO_BIN(?)';
         const result = await transactionQuery<ResultSetHeader>(sql, [tipagemDB.BINARY(sala.uuid)]);
         return result.affectedRows > 0;
     }
@@ -69,10 +69,10 @@ export class SalaRepository {
     public async comUUID(uuid: UUID): Promise<Sala | false> {
         const sql =
             'SELECT \
-                sala_id, abertura, COALESCE(fechamento, ""), \
+                sala_id, abertura, \
                 HEX(senha_derivada) AS senha_derivada,\
                 HEX(senha_salt) AS senha_salt FROM sala\
-                WHERE id_sala = UUID_TO_BIN(?)';
+                WHERE id_sala = UUID_TO_BIN(?) AND ativo = TRUE';
         const result = await normalQuery<SalaDataPacket[]>(sql, [uuid]);
 
         if (!result || result.length < 1) return false;
@@ -80,11 +80,16 @@ export class SalaRepository {
         const sala: SalaDataPacket = result[0];
 
         return new Sala(
-            sala.uuid,
+            sala.sala_id,
             hexStrParaIntArray(sala.senha_derivada),
             hexStrParaIntArray(sala.senha_salt),
             new Date(sala.abertura),
-            new Date(sala.fechamento),
         );
+    }
+
+    public async obterTodas(): Sala[] {
+        const sql = 'SELECT sala_id FROM sala WHERE ativo = TRUE';
+        const salas = await normalQuery<SalaDataPacket[]>(sql);
+        return salas;
     }
 }
