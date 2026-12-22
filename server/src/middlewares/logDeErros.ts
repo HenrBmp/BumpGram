@@ -8,7 +8,6 @@ export async function registrarErrosNaoCapturados(
     res: Response,
     next: NextFunction,
 ) {
-    log(error).then(() => {
-        res.sendStatus(HttpStatus.ERRO_INTERNO_DO_SERVIDOR);
-    });
+    log(error);
+    res.sendStatus(HttpStatus.ERRO_INTERNO_DO_SERVIDOR);
 }
