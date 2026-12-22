@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { TokenExpiredError } from 'jsonwebtoken';
 import { afterAll, describe, expect, test, vi } from 'vitest';
 import { abrirToken } from '../services/jwt.ts';
 import { testarAutenticacao } from './autenticacao.ts';
@@ -16,7 +17,7 @@ describe('Autenticacao das requisicoes', () => {
         vi.mocked(abrirToken).mockReturnValue({
             r: '00000000-0000-0000-0000-000000000000',
             iat: Math.floor(Date.now() / 1000),
-            exp: Math.floor(Date.now() / 1000 + 15 * 60),
+            exp: Math.floor(Date.now() / 1000 + 24 * 60 * 60),
         });
 
         const req: Request = {
@@ -29,15 +30,11 @@ describe('Autenticacao das requisicoes', () => {
 
         testarAutenticacao(req, res, nextFun);
 
-        expect(nextFun).calledOnce();
+        expect(nextFun).toHaveBeenCalledOnce();
     });
 
     test('Recusa token expirado', () => {
-        vi.mocked(abrirToken).mockReturnValue({
-            r: '00000000-0000-0000-0000-000000000000',
-            iat: Math.floor(Date.now() / 1000 - 2),
-            exp: Math.floor(Date.now() / 1000 - 1),
-        });
+        vi.mocked(abrirToken).mockThrow(new TokenExpiredError());
 
         const req: Request = {
             cookies: {
@@ -51,13 +48,14 @@ describe('Autenticacao das requisicoes', () => {
 
         testarAutenticacao(req, res, nextFun);
 
+        expect(nextFun).toHaveBeenCalledTimes(0);
         expect(res.sendStatus).toHaveBeenCalledExactlyOnceWith(401);
     });
 
     test('Recusa payload sem uuid', () => {
         vi.mocked(abrirToken).mockReturnValue({
             iat: Math.floor(Date.now() / 1000),
-            exp: Math.floor(Date.now() / 1000 + 15 * 60),
+            exp: Math.floor(Date.now() / 1000 + 24 * 60 * 60),
         });
 
         const req: Request = {
