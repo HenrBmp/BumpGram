@@ -2,9 +2,9 @@ import type { UUID } from 'node:crypto';
 import { existsSync, mkdirSync } from 'node:fs';
 import { type FileHandle, open } from 'node:fs/promises';
 import { EOL } from 'node:os';
-import { normalize, resolve } from 'node:path';
+import { resolve } from 'node:path';
 
-const pastaLog = normalize(process.env.PASTA_LOGS ?? './logs/');
+const pastaLog = resolve(process.env.PASTA_LOGS ?? './logs/');
 const info = resolve(pastaLog, 'info.log');
 const erro = resolve(pastaLog, 'erro.log');
 
@@ -18,7 +18,8 @@ function obterMomentoFormatado() {
     return new Date()
         .toISOString()
         .replace('T', ', ')
-        .replace(/[a-zA-Z]/, '');
+        .replace(/[a-zA-Z]/, '')
+        .concat(' GMT');
 }
 
 function escrever(content: string, local: FileHandle) {
@@ -26,31 +27,31 @@ function escrever(content: string, local: FileHandle) {
     return local.write(contentBuffer);
 }
 
-export async function registrarEntradaUsuario(usuarioUUID: UUID, salaUUID: UUID): void {
+export async function registrarEntradaUsuario(usuarioUUID: UUID, salaUUID: UUID) {
     await escrever(
         `${obterMomentoFormatado()} - Usuario ${usuarioUUID} entrou na sala ${salaUUID}.`,
         infoDescriptor,
     );
 }
 
-export async function registrarSaidaUsuario(usuarioUUID: UUID, salaUUID: UUID): void {
+export async function registrarSaidaUsuario(usuarioUUID: UUID, salaUUID: UUID) {
     await escrever(
         `${obterMomentoFormatado()} - Usuario ${usuarioUUID} saiu da sala ${salaUUID}.`,
         infoDescriptor,
     );
 }
 
-export async function registrarCriacaoSala(uuid: UUID): void {
+export async function registrarCriacaoSala(uuid: UUID) {
     await escrever(`${obterMomentoFormatado()} - Sala ${uuid} foi criada.`, infoDescriptor);
 }
 
-export async function registrarFechamenteSala(uuid: UUID): void {
+export async function registrarFechamenteSala(uuid: UUID) {
     await escrever(`${obterMomentoFormatado()} - Sala ${uuid} foi fechada.`, infoDescriptor);
 }
 
-export async function registrarErro(error: Error): void {
+export async function registrarErro(error: Error) {
     await escrever(
-        `${obterMomentoFormatado()} - ${error.stack ?? '(Impossivel obter o stack)'} - Erro: ${error.message}`,
+        `${obterMomentoFormatado()} - ${error.stack ?? '(Impossivel obter o stack)'}`,
         errorDescriptor,
     );
 }
